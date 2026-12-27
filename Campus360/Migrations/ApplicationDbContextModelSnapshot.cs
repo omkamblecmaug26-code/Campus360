@@ -69,6 +69,60 @@ namespace Campus360.Migrations
                     b.ToTable("Faculties");
                 });
 
+            modelBuilder.Entity("Campus360.Models.Notice", b =>
+                {
+                    b.Property<int>("NoticeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("NoticeId"));
+
+                    b.Property<int>("CreatedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.HasKey("NoticeId");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.ToTable("Notices");
+                });
+
+            modelBuilder.Entity("Campus360.Models.Student", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("AdmissionOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DepartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("UserId");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.ToTable("Students");
+                });
+
             modelBuilder.Entity("Campus360.Models.User", b =>
                 {
                     b.Property<int>("UserId")
@@ -146,9 +200,41 @@ namespace Campus360.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Campus360.Models.Notice", b =>
+                {
+                    b.HasOne("Campus360.Models.User", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CreatedBy");
+                });
+
+            modelBuilder.Entity("Campus360.Models.Student", b =>
+                {
+                    b.HasOne("Campus360.Models.Department", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Campus360.Models.User", "User")
+                        .WithOne("Student")
+                        .HasForeignKey("Campus360.Models.Student", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Department");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Campus360.Models.User", b =>
                 {
                     b.Navigation("Faculty");
+
+                    b.Navigation("Student");
                 });
 #pragma warning restore 612, 618
         }

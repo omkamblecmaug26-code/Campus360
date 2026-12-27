@@ -13,7 +13,8 @@ namespace Campus360.Data
         public DbSet<Department> Departments { get; set; } = null!;
         public DbSet<Faculty> Faculties { get; set; } = null!;
         public DbSet<User> Users { get; set; } = null!;
-
+        public DbSet<Student> Students { get; set; } = null!;
+        public DbSet<Notice> Notices { get; set; } = null!;
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -27,6 +28,21 @@ namespace Campus360.Data
                 .HasOne(f => f.Department)
                 .WithMany()
                 .HasForeignKey(f => f.DepartmentId);
+
+            modelBuilder.Entity<Student>()
+                .HasOne(s => s.User)
+                .WithOne(u => u.Student)
+                .HasForeignKey<Student>(s => s.UserId);
+
+            modelBuilder.Entity<Student>()
+                .HasOne(s => s.Department)
+                .WithMany()
+                .HasForeignKey(s => s.DepartmentId);
+
+            modelBuilder.Entity<Notice>()
+                .HasOne(n => n.CreatedBy)
+                .WithMany()
+                .HasForeignKey(n => n.CreatedByUserId);
         }
 
         public override int SaveChanges()
