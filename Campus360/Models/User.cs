@@ -47,6 +47,7 @@ namespace Campus360.Models
 
         public Faculty? Faculty { get; set; }
 
-       
+        public Student? Student { get; set; }
+
     }
 }
