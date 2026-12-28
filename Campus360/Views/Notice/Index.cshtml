@@ -1,0 +1,47 @@
+﻿@model List<Campus360.Models.Notice>
+
+<h1>Notices</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Created By</th>
+            <th>Created On</th>
+            <th></th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var notice in Model)
+        {
+            <tr>
+                <td>@notice.Title</td>
+
+                <td>
+                    @notice.CreatedBy.FirstName
+                    @notice.CreatedBy.LastName
+                </td>
+
+                <td>
+                    @notice.CreatedOn.ToString("dd-MM-yyyy")
+                </td>
+
+                <td>
+                    <a asp-action="Edit"
+                       asp-route-id="@notice.NoticeId">Edit</a> |
+
+                    <a asp-action="Details"
+                       asp-route-id="@notice.NoticeId">Details</a> |
+
+                    <a asp-action="Delete"
+                       asp-route-id="@notice.NoticeId">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -17,7 +17,15 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 
 builder.Services.AddScoped<IDepartmentRepository,DepartmentRepository>();
 
+builder.Services.AddScoped<IStudentRepository, StudentRepository>();
+
+builder.Services.AddScoped<IStudentService, StudentService>();
+
 builder.Services.AddScoped<IDepartmentService,DepartmentService>();
+
+builder.Services.AddScoped<INoticeRepository, NoticeRepository>();
+
+builder.Services.AddScoped<INoticeService, NoticeService>();
 
 var app = builder.Build();
 
