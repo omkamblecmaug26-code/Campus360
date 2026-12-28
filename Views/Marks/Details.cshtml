@@ -1,0 +1,13 @@
+@model Campus360.Models.Marks
+<h2>Marks Details</h2>
+<dl class="row">
+    <dt class="col-sm-3">Student ID</dt><dd class="col-sm-9">@Model.StudentId</dd>
+    <dt class="col-sm-3">Subject ID</dt><dd class="col-sm-9">@Model.SubjectId</dd>
+    <dt class="col-sm-3">Exam Type</dt><dd class="col-sm-9">@Model.ExamType</dd>
+    <dt class="col-sm-3">Marks Obtained</dt><dd class="col-sm-9">@Model.MarksGot</dd>
+    <dt class="col-sm-3">Total Marks</dt><dd class="col-sm-9">@Model.TotalMarks</dd>
+    <dt class="col-sm-3">Grade</dt><dd class="col-sm-9">@Model.Grade</dd>
+    <dt class="col-sm-3">Remark</dt><dd class="col-sm-9">@Model.Remark</dd>
+</dl>
+<a asp-action="Edit" asp-route-id="@Model.MarksId" class="btn btn-primary">Edit</a>
+<a asp-action="Index" class="btn btn-secondary">Back</a>

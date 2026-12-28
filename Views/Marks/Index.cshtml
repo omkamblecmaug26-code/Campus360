@@ -1,0 +1,57 @@
+@model IEnumerable<Campus360.Models.Marks>
+@{
+    ViewData["Title"] = "Manage Marks";
+}
+<h2>Manage Marks</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<p><a asp-action="Create" class="btn btn-primary">Add Marks</a></p>
+
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <input name="search" value="@ViewBag.Search" class="form-control"
+               placeholder="Search by Student ID" />
+    </div>
+    <div class="col-md-4">
+        <select name="examType" class="form-select">
+            <option value="">All exam types</option>
+            <option value="Internal">Internal</option>
+            <option value="Practical">Practical</option>
+            <option value="Theory">Theory</option>
+            <option value="Final">Final</option>
+        </select>
+    </div>
+    <div class="col-md-2"><button class="btn btn-secondary" type="submit">Filter</button></div>
+    <div class="col-md-2"><a asp-action="Index" class="btn btn-outline-secondary">Clear</a></div>
+</form>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Student ID</th><th>Subject ID</th><th>Exam</th>
+            <th>Marks</th><th>Total</th><th>Grade</th><th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.StudentId</td>
+            <td>@item.SubjectId</td>
+            <td>@item.ExamType</td>
+            <td>@item.MarksGot</td>
+            <td>@item.TotalMarks</td>
+            <td>@item.Grade</td>
+            <td>
+                <a asp-action="Details" asp-route-id="@item.MarksId">Details</a> |
+                <a asp-action="Edit" asp-route-id="@item.MarksId">Edit</a> |
+                <a asp-action="Delete" asp-route-id="@item.MarksId">Delete</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

@@ -1,0 +1,41 @@
+@model Campus360.Models.Marks
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3">
+    <label asp-for="StudentId" class="form-label">Student ID</label>
+    <input asp-for="StudentId" class="form-control" type="number" min="1" />
+    <span asp-validation-for="StudentId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="SubjectId" class="form-label">Subject ID</label>
+    <input asp-for="SubjectId" class="form-control" type="number" min="1" />
+    <span asp-validation-for="SubjectId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="ExamType" class="form-label"></label>
+    <select asp-for="ExamType" class="form-select">
+        <option value="">Select exam type</option>
+        <option>Internal</option><option>Practical</option>
+        <option>Theory</option><option>Final</option>
+    </select>
+    <span asp-validation-for="ExamType" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="MarksGot" class="form-label"></label>
+    <input asp-for="MarksGot" class="form-control" type="number" min="0" step="0.01" />
+    <span asp-validation-for="MarksGot" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="TotalMarks" class="form-label"></label>
+    <input asp-for="TotalMarks" class="form-control" type="number" min="0.01" step="0.01" />
+    <span asp-validation-for="TotalMarks" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Grade" class="form-label"></label>
+    <input asp-for="Grade" class="form-control" />
+    <span asp-validation-for="Grade" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Remark" class="form-label"></label>
+    <textarea asp-for="Remark" class="form-control"></textarea>
+    <span asp-validation-for="Remark" class="text-danger"></span>
+</div>

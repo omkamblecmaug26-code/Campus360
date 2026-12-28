@@ -1,0 +1,14 @@
+@model Campus360.Models.Marks
+@{
+    ViewData["Title"] = "Edit Marks";
+}
+<h2>Edit Marks</h2>
+<form asp-action="Edit" asp-route-id="@Model.MarksId" method="post">
+    <input type="hidden" asp-for="MarksId" />
+    <partial name="_MarksForm" model="Model" />
+    <button type="submit" class="btn btn-primary">Update Marks</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
