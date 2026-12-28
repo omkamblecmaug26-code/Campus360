@@ -1,0 +1,169 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using Campus360.Data;
+using Campus360.Models;
+
+namespace Campus360.Controllers
+{
+    public class MarksController : Controller
+    {
+        private readonly ApplicationDbContext _context;
+
+        public MarksController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
+
+        // Display all marks
+        public async Task<IActionResult> Index()
+        {
+            var marks = await _context.Marks
+                .Include(m => m.Student)
+                .ToListAsync();
+
+            return View(marks);
+        }
+
+        // Open create page
+        public IActionResult Create()
+        {
+            LoadStudents();
+            return View();
+        }
+
+        // Save marks
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(Marks marks)
+        {
+            ValidateMarks(marks);
+
+            if (ModelState.IsValid)
+            {
+                _context.Marks.Add(marks);
+                await _context.SaveChangesAsync();
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            LoadStudents(marks.StudentId);
+            return View(marks);
+        }
+
+        // Open edit page
+        public async Task<IActionResult> Edit(int id)
+        {
+            var marks = await _context.Marks.FindAsync(id);
+
+            if (marks == null)
+                return NotFound();
+
+            LoadStudents(marks.StudentId);
+            return View(marks);
+        }
+
+        // Update marks
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(
+            int id, Marks marks)
+        {
+            if (id != marks.MarksId)
+                return BadRequest();
+
+            ValidateMarks(marks);
+
+            if (ModelState.IsValid)
+            {
+                var existing = await _context.Marks
+                    .FindAsync(id);
+
+                if (existing == null)
+                    return NotFound();
+
+                existing.StudentId = marks.StudentId;
+                existing.SubjectName = marks.SubjectName;
+                existing.TotalMarks = marks.TotalMarks;
+                existing.ObtainedMarks = marks.ObtainedMarks;
+                existing.ExamType = marks.ExamType;
+                existing.ExamDate = marks.ExamDate;
+
+                await _context.SaveChangesAsync();
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            LoadStudents(marks.StudentId);
+            return View(marks);
+        }
+
+        // Display marks details
+        public async Task<IActionResult> Details(int id)
+        {
+            var marks = await _context.Marks
+                .Include(m => m.Student)
+                .FirstOrDefaultAsync(m => m.MarksId == id);
+
+            if (marks == null)
+                return NotFound();
+
+            return View(marks);
+        }
+
+        // Open delete confirmation page
+        public async Task<IActionResult> Delete(int id)
+        {
+            var marks = await _context.Marks
+                .Include(m => m.Student)
+                .FirstOrDefaultAsync(m => m.MarksId == id);
+
+            if (marks == null)
+                return NotFound();
+
+            return View(marks);
+        }
+
+        // Delete marks
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var marks = await _context.Marks.FindAsync(id);
+
+            if (marks == null)
+                return NotFound();
+
+            _context.Marks.Remove(marks);
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        private void LoadStudents(int? selected = null)
+        {
+            ViewBag.Students = new SelectList(
+                _context.Students,
+                "StudentId",
+                "Name",
+                selected);
+        }
+
+        private void ValidateMarks(Marks marks)
+        {
+            if (marks.ObtainedMarks > marks.TotalMarks)
+            {
+                ModelState.AddModelError(
+                    "ObtainedMarks",
+                    "Obtained marks cannot exceed total marks.");
+            }
+
+            if (!_context.Students.Any(
+                s => s.StudentId == marks.StudentId))
+            {
+                ModelState.AddModelError(
+                    "StudentId", "Select a valid student.");
+            }
+        }
+    }
+}
