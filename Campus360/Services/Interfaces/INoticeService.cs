@@ -1,19 +1,20 @@
-﻿using Campus360.Models;
+﻿
+using Campus360.Models;
 
 namespace Campus360.Services.Interfaces
 {
     public interface INoticeService
     {
-        List<Notice> GetNotices();
+        Task<List<Notice>> GetNoticesAsync();
 
-        Notice? GetNoticeById(int id);
+        Task<Notice?> GetNoticeByIdAsync(int id);
 
-        List<User> GetFacultyUsers();
+        Task<List<User>> GetFacultyUsersAsync();
 
-        void AddNotice(NoticeForm form);
+        Task AddNoticeAsync(NoticeForm form);
 
-        bool UpdateNotice(int id, NoticeForm form);
+        Task<bool> UpdateNoticeAsync(int id, NoticeForm form);
 
-        bool DeleteNotice(int id);
+        Task<bool> DeleteNoticeAsync(int id);
     }
 }

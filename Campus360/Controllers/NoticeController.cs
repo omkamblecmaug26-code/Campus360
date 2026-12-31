@@ -1,10 +1,14 @@
-﻿using Campus360.Models;
+﻿
+using Campus360.Models;
 using Campus360.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using System.Security.Claims;
 
 namespace Campus360.Controllers
 {
+    [Authorize]
     public class NoticeController : Controller
     {
         private readonly INoticeService _noticeService;
@@ -14,14 +18,21 @@ namespace Campus360.Controllers
             _noticeService = noticeService;
         }
 
-        public IActionResult Index()
+        // GET: Notice
+        [Authorize(Roles = "Admin,Faculty,Student")]
+        public async Task<IActionResult> Index()
         {
-            return View(_noticeService.GetNotices());
+            var notices = await _noticeService.GetNoticesAsync();
+
+            return View(notices);
         }
 
-        public IActionResult Details(int id)
+        [Authorize(Roles = "Admin,Faculty,Student")]
+        // GET: Notice/Details/5
+        public async Task<IActionResult> Details(int id)
         {
-            Notice? notice = _noticeService.GetNoticeById(id);
+            Notice? notice =
+                await _noticeService.GetNoticeByIdAsync(id);
 
             if (notice == null)
             {
@@ -31,25 +42,46 @@ namespace Campus360.Controllers
             return View(notice);
         }
 
+        // GET: Notice/Create
+        [Authorize(Roles = "Admin,Faculty")]
         [HttpGet]
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
-            LoadFaculties();
+            if (User.IsInRole("Admin"))
+            {
+                await LoadFacultiesAsync();
+            }
 
             return View();
         }
 
+        // POST: Notice/Create
+        [Authorize(Roles = "Admin,Faculty")]
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create(NoticeForm form)
+        public async Task<IActionResult> Create(NoticeForm form)
         {
+            if (User.IsInRole("Faculty"))
+            {
+                string? userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+                if (!int.TryParse(userId, out int facultyId))
+                {
+                    return Forbid();
+                }
+
+                form.CreatedByUserId = facultyId;
+            }
+
             if (ModelState.IsValid)
             {
                 try
                 {
-                    _noticeService.AddNotice(form);
+                    await _noticeService.AddNoticeAsync(form);
 
-                    return RedirectToAction("Index");
+                    TempData["Success"] = "Notice created successfully.";
+
+                    return RedirectToAction(nameof(Index));
                 }
                 catch (InvalidOperationException ex)
                 {
@@ -57,15 +89,21 @@ namespace Campus360.Controllers
                 }
             }
 
-            LoadFaculties();
+            if (User.IsInRole("Admin"))
+            {
+                await LoadFacultiesAsync();
+            }
 
             return View(form);
         }
 
+        // GET: Notice/Edit/5
+        [Authorize(Roles = "Admin,Faculty")]
         [HttpGet]
-        public IActionResult Edit(int id)
+        public async Task<IActionResult> Edit(int id)
         {
-            Notice? notice = _noticeService.GetNoticeById(id);
+            Notice? notice =
+                await _noticeService.GetNoticeByIdAsync(id);
 
             if (notice == null)
             {
@@ -82,9 +120,11 @@ namespace Campus360.Controllers
             return View(form);
         }
 
+        // POST: Notice/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Edit(int id, NoticeForm form)
+        [Authorize(Roles = "Admin,Faculty")]
+        public async Task<IActionResult> Edit(int id, NoticeForm form)
         {
             if (id != form.NoticeId)
             {
@@ -93,21 +133,34 @@ namespace Campus360.Controllers
 
             if (ModelState.IsValid)
             {
-                if (!_noticeService.UpdateNotice(id, form))
+                try
                 {
-                    return NotFound();
-                }
+                    bool result =
+                        await _noticeService.UpdateNoticeAsync(id, form);
 
-                return RedirectToAction("Index");
+                    if (!result)
+                    {
+                        return NotFound();
+                    }
+
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (InvalidOperationException ex)
+                {
+                    ModelState.AddModelError("", ex.Message);
+                }
             }
 
             return View(form);
         }
 
+        // GET: Notice/Delete/5
         [HttpGet]
-        public IActionResult Delete(int id)
+        [Authorize(Roles = "Admin,Faculty")]
+        public async Task<IActionResult> Delete(int id)
         {
-            Notice? notice = _noticeService.GetNoticeById(id);
+            Notice? notice =
+                await _noticeService.GetNoticeByIdAsync(id);
 
             if (notice == null)
             {
@@ -117,23 +170,32 @@ namespace Campus360.Controllers
             return View(notice);
         }
 
+        // POST: Notice/Delete/5
         [HttpPost]
+        [Authorize(Roles = "Admin,Faculty")]
         [ValidateAntiForgeryToken]
-        public IActionResult DeleteConfirmed(int id)
+        public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            if (!_noticeService.DeleteNotice(id))
+            bool result =
+                await _noticeService.DeleteNoticeAsync(id);
+
+            if (!result)
             {
                 return NotFound();
             }
 
-            return RedirectToAction("Index");
+            return RedirectToAction(nameof(Index));
         }
 
-        private void LoadFaculties()
+        // Load Faculty dropdown
+        private async Task LoadFacultiesAsync()
         {
+            var faculties =
+                await _noticeService.GetFacultyUsersAsync();
+
             ViewBag.Faculties = new SelectList(
-                _noticeService.GetFacultyUsers(),
-                "UserId",
+                faculties,
+                "Id",
                 "FirstName");
         }
     }

@@ -1,0 +1,48 @@
+﻿@{
+    ViewData["Title"] = "Student Dashboard";
+}
+
+<div class="container mt-4">
+    <h2>Student Dashboard</h2>
+    <p class="text-muted">Welcome to your Campus360 student portal.</p>
+
+    <div class="row g-4 mt-2">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5>My Attendance</h5>
+                    <p>View your attendance records.</p>
+                    <a asp-controller="Attendance"
+                       asp-action="Index"
+                       class="btn btn-info">View Attendance</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5>My Marks</h5>
+                    <p>View your examination results.</p>
+                    <a asp-controller="Marks"
+                       asp-action="Index"
+                       class="btn btn-info">View Marks</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5>Notices</h5>
+                    <p>View campus announcements.</p>
+                    <a asp-controller="Notice"
+                       asp-action="Index"
+                       class="btn btn-info">View Notices</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

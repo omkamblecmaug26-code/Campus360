@@ -1,4 +1,5 @@
-﻿using Campus360.Data;
+﻿
+using Campus360.Data;
 using Campus360.Models;
 using Campus360.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -14,56 +15,58 @@ namespace Campus360.Repositories
             _context = context;
         }
 
-        public List<Student> GetStudents()
+        public async Task<List<Student>> GetStudentsAsync()
         {
-            return _context.Students
+            return await _context.Students
                 .Include(s => s.User)
                 .Include(s => s.Department)
-                .ToList();
+                .ToListAsync();
         }
 
-        public Student? GetStudentById(int id)
+        public async Task<Student?> GetStudentByIdAsync(int id)
         {
-            return _context.Students
+            return await _context.Students
                 .Include(s => s.User)
                 .Include(s => s.Department)
-                .FirstOrDefault(s => s.UserId == id);
+                .FirstOrDefaultAsync(s => s.UserId == id);
         }
 
-        public List<Department> GetDepartments()
+        public async Task<List<Department>> GetDepartmentsAsync()
         {
-            return _context.Departments.ToList();
+            return await _context.Departments.ToListAsync();
         }
 
-        public bool DepartmentExists(int id)
+        public async Task<bool> DepartmentExistsAsync(int id)
         {
-            return _context.Departments
-                .Any(d => d.DepartmentId == id);
+            return await _context.Departments
+                .AnyAsync(d => d.DepartmentId == id);
         }
 
-        public bool EmailExists(string email, int? excludedId = null)
+        public async Task<bool> EmailExistsAsync(
+            string email, int? excludedId = null)
         {
-            return _context.Users.Any(u =>
+            return await _context.Users.AnyAsync(u =>
                 u.Email == email &&
-                (excludedId == null || u.UserId != excludedId));
+                (excludedId == null || u.Id != excludedId));
         }
 
-        public bool PhoneExists(string phone, int? excludedId = null)
+        public async Task<bool> PhoneExistsAsync(
+            string phone, int? excludedId = null)
         {
-            return _context.Users.Any(u =>
+            return await _context.Users.AnyAsync(u =>
                 u.PhoneNumber == phone &&
-                (excludedId == null || u.UserId != excludedId));
+                (excludedId == null || u.Id != excludedId));
         }
 
-        public void AddStudent(Student student)
+        public async Task AddStudentAsync(Student student)
         {
-            _context.Students.Add(student);
-            _context.SaveChanges();
+            await _context.Students.AddAsync(student);
+            await _context.SaveChangesAsync();
         }
 
-        public void SaveChanges()
+        public async Task SaveChangesAsync()
         {
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
         }
     }
 }

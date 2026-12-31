@@ -4,14 +4,14 @@ namespace Campus360.Services.Interfaces
 {
     public interface IDepartmentService
     {
-        List<Department> GetDepartment();
+        Task<List<Department>> GetDepartmentAsync();
 
-        Department GetDepartmentById(int id);
+        Task<Department> GetDepartmentByIdAsync(int id);
 
-        void AddDepartment(Department department);
+        Task AddDepartmentAsync(Department department);
 
-        void UpdateDepartment(Department department);
+        Task UpdateDepartmentAsync(Department department);
 
-        void DeleteDepartment(int id);
+        Task DeleteDepartmentAsync(int id);
     }
 }

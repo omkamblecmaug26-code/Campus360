@@ -1,10 +1,12 @@
 ﻿using Campus360.Exceptions;
 using Campus360.Models;
 using Campus360.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Campus360.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class DepartmentController : Controller
     {
         private readonly IDepartmentService _departmentService;
@@ -13,95 +15,56 @@ namespace Campus360.Controllers
         {
             _departmentService = departmentService;
         }
-        public IActionResult Index()
+
+        // GET: Department
+        public async Task<IActionResult> Index()
         {
-            List<Department> departments = _departmentService.GetDepartment();
+            var departments = await _departmentService.GetDepartmentAsync();
 
             return View(departments);
         }
 
+        // GET: Department/Create
         [HttpGet]
         public IActionResult Create()
         {
             return View();
         }
 
-        [HttpPost]
-        public IActionResult Create(Department department) {
-            if (!ModelState.IsValid)
-            {
-                return View(department);
-            }
-            try
-            {
-                _departmentService.AddDepartment(department);
-                return RedirectToAction("Index");
-            }
-            catch (DuplicateDepartmentException ex) {
-
-                ModelState.AddModelError("DepartmentName", ex.Message);
-                return View(department);
-            }
-        }
-
-        [HttpGet]
-        public IActionResult Edit(int id) {
-            try
-            {
-                Department department = _departmentService.GetDepartmentById(id);
-                return View(department);
-            }
-            catch (DepartmentNotFoundException ex)
-            {
-                return NotFound();
-            }
-        }
-
-        [HttpPost]
-        public IActionResult Edit(Department department)
-        {
-            if (!ModelState.IsValid)
-            {
-                return View(department);
-            }
-
-            try
-            {
-                _departmentService.UpdateDepartment(department);
-                return RedirectToAction("Index");
-            }
-            catch (DepartmentNotFoundException ex) {
-                return NotFound();
-            }
-
-            catch(DuplicateDepartmentException ex)
-            {
-                ModelState.AddModelError("DepartmentName", ex.Message);
-                return View(department);
-            }
-        }
-
-        [HttpGet]
-        public IActionResult Delete(int id) {
-            try
-            {
-                Department department = _departmentService.GetDepartmentById(id);
-                return View(department);
-            }
-            catch (DepartmentNotFoundException ex)
-            {
-                return NotFound();
-            }
-        }
-
+        // POST: Department/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult DeleteConfirmed(int id)
+        public async Task<IActionResult> Create(Department department)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(department);
+            }
+
+            try
+            {
+                await _departmentService.AddDepartmentAsync(department);
+
+                return RedirectToAction(nameof(Index));
+            }
+            catch (DuplicateDepartmentException ex)
+            {
+                ModelState.AddModelError("DepartmentName", ex.Message);
+
+                return View(department);
+            }
+        }
+
+        // GET: Department/Edit
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
         {
             try
             {
-                _departmentService.DeleteDepartment(id);
-                return RedirectToAction("Index");
+                var department =
+                    await _departmentService.GetDepartmentByIdAsync(id);
+
+                return View(department);
             }
             catch (DepartmentNotFoundException)
             {
@@ -109,15 +72,79 @@ namespace Campus360.Controllers
             }
         }
 
-        public IActionResult Details(int id)
+        // POST: Department/Edit
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(Department department)
         {
+            if (!ModelState.IsValid)
+            {
+                return View(department);
+            }
 
             try
             {
-                Department department = _departmentService.GetDepartmentById(id);
+                await _departmentService.UpdateDepartmentAsync(department);
+
+                return RedirectToAction(nameof(Index));
+            }
+            catch (DepartmentNotFoundException)
+            {
+                return NotFound();
+            }
+            catch (DuplicateDepartmentException ex)
+            {
+                ModelState.AddModelError("DepartmentName", ex.Message);
+
                 return View(department);
             }
-            catch (DepartmentNotFoundException ex)
+        }
+
+        // GET: Department/Delete
+        [HttpGet]
+        public async Task<IActionResult> Delete(int id)
+        {
+            try
+            {
+                var department =
+                    await _departmentService.GetDepartmentByIdAsync(id);
+
+                return View(department);
+            }
+            catch (DepartmentNotFoundException)
+            {
+                return NotFound();
+            }
+        }
+
+        // POST: Department/Delete
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            try
+            {
+                await _departmentService.DeleteDepartmentAsync(id);
+
+                return RedirectToAction(nameof(Index));
+            }
+            catch (DepartmentNotFoundException)
+            {
+                return NotFound();
+            }
+        }
+
+        // GET: Department/Details
+        public async Task<IActionResult> Details(int id)
+        {
+            try
+            {
+                var department =
+                    await _departmentService.GetDepartmentByIdAsync(id);
+
+                return View(department);
+            }
+            catch (DepartmentNotFoundException)
             {
                 return NotFound();
             }

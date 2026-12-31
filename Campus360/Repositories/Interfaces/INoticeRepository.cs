@@ -1,21 +1,18 @@
-﻿using Campus360.Models;
+﻿
+using Campus360.Models;
 
 namespace Campus360.Repositories.Interfaces
 {
     public interface INoticeRepository
     {
-        List<Notice> GetNotices();
+        Task<List<Notice>> GetNoticesAsync();
 
-        Notice? GetNoticeById(int id);
+        Task<Notice?> GetNoticeByIdAsync(int id);
 
-        List<User> GetFacultyUsers();
+        Task AddNoticeAsync(Notice notice);
 
-        bool FacultyExists(int id);
+        Task DeleteNoticeAsync(Notice notice);
 
-        void AddNotice(Notice notice);
-
-        void DeleteNotice(Notice notice);
-
-        void SaveChanges();
+        Task SaveChangesAsync();
     }
 }

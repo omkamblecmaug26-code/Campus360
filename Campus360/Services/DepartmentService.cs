@@ -14,59 +14,66 @@ namespace Campus360.Services
             _departmentRepository = departmentRepository;
         }
 
-
-        public void AddDepartment(Department department)
+        public async Task AddDepartmentAsync(Department department)
         {
-            if (_departmentRepository.DepartmentExists(department.DepartmentName)) 
+            if (await _departmentRepository.DepartmentExistsAsync(
+                department.DepartmentName))
             {
-                throw new DuplicateDepartmentException("Department Already Exists.");
+                throw new DuplicateDepartmentException(
+                    "Department Already Exists.");
             }
 
-            bool result =  _departmentRepository.AddDepartment(department);
-            if (!result)
-            {
-                throw new InvalidOperationException("Unable to add department.");
-            }
-        }
-
-        public void DeleteDepartment(int id)
-        {
-            bool result = _departmentRepository.DeleteDepartment(id);
+            bool result = await _departmentRepository.AddDepartmentAsync(department);
 
             if (!result)
             {
-                throw new DepartmentNotFoundException("Department Not Found.");
+                throw new InvalidOperationException(
+                    "Unable to add department.");
             }
         }
 
-        public List<Department> GetDepartment()
+        public async Task DeleteDepartmentAsync(int id)
         {
-            return _departmentRepository.GetDepartment();
+            bool result = await _departmentRepository.DeleteDepartmentAsync(id);
+
+            if (!result)
+            {
+                throw new DepartmentNotFoundException(
+                    "Department Not Found.");
+            }
         }
 
-        public Department GetDepartmentById(int id)
+        public async Task<List<Department>> GetDepartmentAsync()
         {
-           
-            Department?  department = _departmentRepository.GetDepartmentById(id);
+            return await _departmentRepository.GetDepartmentAsync();
+        }
 
-            if(department == null)
+        public async Task<Department> GetDepartmentByIdAsync(int id)
+        {
+            Department? department =
+                await _departmentRepository.GetDepartmentByIdAsync(id);
+
+            if (department == null)
             {
                 throw new DepartmentNotFoundException(
                     "Department not found or could not be updated.");
             }
+
             return department;
         }
 
-        public void UpdateDepartment(Department department)
+        public async Task UpdateDepartmentAsync(Department department)
         {
-            if (_departmentRepository.DepartmentExists(
-                department.DepartmentName, department.DepartmentId))
+            if (await _departmentRepository.DepartmentExistsAsync(
+                department.DepartmentName,
+                department.DepartmentId))
             {
                 throw new DuplicateDepartmentException(
                     "Another department with this name already exists.");
             }
 
-            bool result = _departmentRepository.UpdateDepartment(department);
+            bool result =
+                await _departmentRepository.UpdateDepartmentAsync(department);
 
             if (!result)
             {

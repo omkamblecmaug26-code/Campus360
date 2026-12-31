@@ -1,19 +1,27 @@
-﻿using Campus360.Models;
+﻿
+using Campus360.Models;
+using Campus360.ViewModels;
 
 namespace Campus360.Services.Interfaces
 {
     public interface IStudentService
     {
-        List<Student> GetStudents();
+        Task<List<Student>> GetStudentsAsync();
 
-        Student? GetStudentById(int id);
+        Task<Student?> GetStudentByIdAsync(int id);
 
-        List<Department> GetDepartments();
+        Task<List<Department>> GetDepartmentsAsync();
 
-        void AddStudent(StudentForm form);
+        Task<(string Email, string Token)> AddStudentAsync(StudentForm form);
 
-        bool UpdateStudent(int id, StudentForm form);
+        Task<bool> UpdateStudentAsync(int id, StudentForm form);
 
-        bool DeactivateStudent(int id);
+        Task<bool> DeactivateStudentAsync(int id);
+
+        Task<bool> DeleteStudentAsync(int id);
+
+        Task<bool> UpdateStudentProfileAsync(
+    int userId,
+    StudentProfileViewModel model);
     }
 }

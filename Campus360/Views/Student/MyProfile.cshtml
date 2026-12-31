@@ -1,0 +1,70 @@
+﻿@model Campus360.Models.Student
+
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<div class="container mt-4">
+
+    <div class="card shadow">
+
+        <div class="card-header d-flex justify-content-between align-items-center">
+
+            <h3 class="mb-0">My Profile</h3>
+
+            <div class="d-flex gap-2">
+
+                <a asp-controller="Student"
+                   asp-action="EditProfile"
+                   class="btn btn-primary">
+                    Edit Profile
+                </a>
+
+                <a asp-controller="Account"
+                   asp-action="ChangePassword"
+                   class="btn btn-warning">
+                    Change Password
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="card-body">
+
+            <h5>Personal Information</h5>
+            <hr />
+
+            <p><strong>First Name:</strong> @Model.User.FirstName</p>
+
+            <p><strong>Last Name:</strong> @Model.User.LastName</p>
+
+            <p><strong>Email:</strong> @Model.User.Email</p>
+
+            <p><strong>Phone Number:</strong> @Model.User.PhoneNumber</p>
+
+            <p><strong>Address:</strong> @Model.User.Address</p>
+
+            <h5 class="mt-4">Academic Information</h5>
+            <hr />
+
+            <p>
+                <strong>Department:</strong>
+                @Model.Department.DepartmentName
+            </p>
+
+            <p>
+                <strong>Admission Date:</strong>
+                @Model.AdmissionOn.ToString("dd MMM yyyy")
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+                @Model.Status
+            </p>
+
+        </div>
+
+    </div>
+
+</div>

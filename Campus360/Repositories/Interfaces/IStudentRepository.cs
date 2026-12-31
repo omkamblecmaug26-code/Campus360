@@ -1,23 +1,26 @@
-﻿using Campus360.Models;
+﻿
+using Campus360.Models;
 
 namespace Campus360.Repositories.Interfaces
 {
     public interface IStudentRepository
     {
-        List<Student> GetStudents();
+        Task<List<Student>> GetStudentsAsync();
 
-        Student? GetStudentById(int id);
+        Task<Student?> GetStudentByIdAsync(int id);
 
-        List<Department> GetDepartments();
+        Task<List<Department>> GetDepartmentsAsync();
 
-        bool DepartmentExists(int id);
+        Task<bool> DepartmentExistsAsync(int id);
 
-        bool EmailExists(string email, int? excludedId = null);
+        Task<bool> EmailExistsAsync(
+            string email, int? excludedId = null);
 
-        bool PhoneExists(string phone, int? excludedId = null);
+        Task<bool> PhoneExistsAsync(
+            string phone, int? excludedId = null);
 
-        void AddStudent(Student student);
+        Task AddStudentAsync(Student student);
 
-        void SaveChanges();
+        Task SaveChangesAsync();
     }
 }

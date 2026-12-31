@@ -1,53 +1,42 @@
 ﻿
-using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
 
 namespace Campus360.Models
 {
-    [Index(nameof(Email), IsUnique = true)]
-    [Index(nameof(PhoneNumber), IsUnique = true)]
-    public class User
+    public class User : IdentityUser<int>
     {
-        [Key]
-        public int UserId { get; set; }
+        [Required(ErrorMessage = "First name is required.")]
+        [StringLength(50, MinimumLength = 2,
+            ErrorMessage = "First name must be between 2 and 50 characters.")]
+        public string FirstName { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "First name is required")]
-        [StringLength(50)]
-        public string FirstName { get; set; }
+        [Required(ErrorMessage = "Last name is required.")]
+        [StringLength(50, MinimumLength = 2,
+            ErrorMessage = "Last name must be between 2 and 50 characters.")]
+        public string LastName { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Last name is required")]
-        [StringLength(50)]
-        public string LastName { get; set; }
+        [Required(ErrorMessage = "Address is required.")]
+        [StringLength(200, MinimumLength = 5,
+            ErrorMessage = "Address must be between 5 and 200 characters.")]
+        public string Address { get; set; } = string.Empty;
 
-        [Required]
-        public string Role { get; set; }
+        [Required(ErrorMessage = "Email address is required.")]
+        [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
+        public override string? Email { get; set; }
 
-        [Required]
-        [StringLength(200)]
-        public string Address { get; set; }
-
-        [Required]
-        [EmailAddress]
-        [StringLength(254)]
-        public string Email { get; set; }
-
-        [Required]
-        [Phone]
-        [StringLength(20)]
-        public string PhoneNumber { get; set; }
-
-        [Required]
-        public string Password { get; set; }
+        [Required(ErrorMessage = "Phone number is required.")]
+        [Phone(ErrorMessage = "Please enter a valid phone number.")]
+        [StringLength(15, MinimumLength = 10,
+            ErrorMessage = "Phone number must be between 10 and 15 characters.")]
+        public override string? PhoneNumber { get; set; }
 
         public DateTime CreatedOn { get; set; }
 
         public DateTime? UpdatedOn { get; set; }
 
-        // Navigation properties
-
         public Faculty? Faculty { get; set; }
 
         public Student? Student { get; set; }
-
     }
 }

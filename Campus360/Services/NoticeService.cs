@@ -1,37 +1,53 @@
-﻿using Campus360.Models;
+﻿
+using Campus360.Models;
 using Campus360.Repositories.Interfaces;
 using Campus360.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 
 namespace Campus360.Services
 {
+
     public class NoticeService : INoticeService
     {
         private readonly INoticeRepository _noticeRepository;
+        private readonly UserManager<User> _userManager;
 
-        public NoticeService(INoticeRepository noticeRepository)
+        public NoticeService(
+            INoticeRepository noticeRepository,
+            UserManager<User> userManager)
         {
             _noticeRepository = noticeRepository;
+            _userManager = userManager;
         }
 
-        public List<Notice> GetNotices()
+        public async Task<List<Notice>> GetNoticesAsync()
         {
-            return _noticeRepository.GetNotices();
+            return await _noticeRepository.GetNoticesAsync();
         }
 
-        public Notice? GetNoticeById(int id)
+        public async Task<Notice?> GetNoticeByIdAsync(int id)
         {
-            return _noticeRepository.GetNoticeById(id);
+            return await _noticeRepository.GetNoticeByIdAsync(id);
         }
 
-        public List<User> GetFacultyUsers()
+        // Get Faculty accounts using Identity
+        public async Task<List<User>> GetFacultyUsersAsync()
         {
-            return _noticeRepository.GetFacultyUsers();
+            var facultyUsers =
+                await _userManager.GetUsersInRoleAsync("Faculty");
+
+            return facultyUsers.ToList();
         }
 
-        public void AddNotice(NoticeForm form)
+        // CREATE NOTICE
+        public async Task AddNoticeAsync(NoticeForm form)
         {
-            if (!_noticeRepository.FacultyExists(
-                form.CreatedByUserId))
+            User? faculty = await _userManager.FindByIdAsync(
+                form.CreatedByUserId.ToString());
+
+            if (faculty == null ||
+                !await _userManager.IsInRoleAsync(faculty, "Faculty"))
             {
                 throw new InvalidOperationException(
                     "Please select a valid faculty.");
@@ -41,16 +57,19 @@ namespace Campus360.Services
             {
                 Title = form.Title.Trim(),
                 Description = form.Description.Trim(),
-                CreatedByUserId = form.CreatedByUserId,
-                CreatedOn = DateTime.Now
+                CreatedByUserId = faculty.Id,
+                CreatedOn = DateTime.UtcNow
             };
 
-            _noticeRepository.AddNotice(notice);
+            await _noticeRepository.AddNoticeAsync(notice);
         }
 
-        public bool UpdateNotice(int id, NoticeForm form)
+        // UPDATE NOTICE
+        public async Task<bool> UpdateNoticeAsync(
+            int id, NoticeForm form)
         {
-            Notice? notice = _noticeRepository.GetNoticeById(id);
+            Notice? notice =
+                await _noticeRepository.GetNoticeByIdAsync(id);
 
             if (notice == null)
             {
@@ -60,21 +79,23 @@ namespace Campus360.Services
             notice.Title = form.Title.Trim();
             notice.Description = form.Description.Trim();
 
-            _noticeRepository.SaveChanges();
+            await _noticeRepository.SaveChangesAsync();
 
             return true;
         }
 
-        public bool DeleteNotice(int id)
+        // DELETE NOTICE
+        public async Task<bool> DeleteNoticeAsync(int id)
         {
-            Notice? notice = _noticeRepository.GetNoticeById(id);
+            Notice? notice =
+                await _noticeRepository.GetNoticeByIdAsync(id);
 
             if (notice == null)
             {
                 return false;
             }
 
-            _noticeRepository.DeleteNotice(notice);
+            await _noticeRepository.DeleteNoticeAsync(notice);
 
             return true;
         }

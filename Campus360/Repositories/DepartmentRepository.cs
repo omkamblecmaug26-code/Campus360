@@ -1,6 +1,8 @@
-﻿using Campus360.Data;
+﻿
+using Campus360.Data;
 using Campus360.Models;
 using Campus360.Repositories.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace Campus360.Repositories
 {
@@ -8,63 +10,78 @@ namespace Campus360.Repositories
     {
         private readonly ApplicationDbContext _context;
 
-        public DepartmentRepository(ApplicationDbContext context) 
+        public DepartmentRepository(ApplicationDbContext context)
         {
             _context = context;
         }
 
-        public List<Department> GetDepartment()
+        public async Task<List<Department>> GetDepartmentAsync()
         {
-            return _context.Departments.ToList();
+            return await _context.Departments.ToListAsync();
         }
 
-        public Department? GetDepartmentById(int id)
+        public async Task<Department?> GetDepartmentByIdAsync(int id)
         {
-            return _context.Departments.Find(id);
+            return await _context.Departments.FindAsync(id);
         }
 
-        public bool AddDepartment(Department department)
+        public async Task<bool> AddDepartmentAsync(Department department)
         {
-            _context.Departments.Add(department);
-            int rowAffected = _context.SaveChanges(); // returns how many rows are affected
-            return rowAffected > 0;
+            await _context.Departments.AddAsync(department);
+
+            int rowsAffected = await _context.SaveChangesAsync();
+
+            return rowsAffected > 0;
         }
 
-        public bool UpdateDepartment(Department department)
+        public async Task<bool> UpdateDepartmentAsync(
+            Department department)
         {
-            Department? department1 = _context.Departments.Find(department.DepartmentId);
+            Department? existingDepartment =
+                await _context.Departments.FindAsync(
+                    department.DepartmentId);
 
-            if (department1 == null) {
+            if (existingDepartment == null)
+            {
                 return false;
             }
 
-            department1.DepartmentName = department.DepartmentName;
-            department1.Description = department.Description;
-            int rowAffected = _context.SaveChanges();
+            existingDepartment.DepartmentName =
+                department.DepartmentName;
 
-            return (rowAffected > 0);
+            existingDepartment.Description =
+                department.Description;
 
+            int rowsAffected = await _context.SaveChangesAsync();
+
+            return rowsAffected > 0;
         }
 
-        public bool DeleteDepartment(int id)
+        public async Task<bool> DeleteDepartmentAsync(int id)
         {
-            Department? department = _context.Departments.Find(id);
-            if (department == null) {
+            Department? department =
+                await _context.Departments.FindAsync(id);
 
+            if (department == null)
+            {
                 return false;
             }
 
             _context.Departments.Remove(department);
-            int rowAfftected = _context.SaveChanges();
 
-            return ( rowAfftected > 0);
+            int rowsAffected = await _context.SaveChangesAsync();
+
+            return rowsAffected > 0;
         }
 
-        public bool DepartmentExists(string departmentName, int? excludedId = null)
+        public async Task<bool> DepartmentExistsAsync(
+            string departmentName,
+            int? excludedId = null)
         {
-            return _context.Departments.Any(d =>
+            return await _context.Departments.AnyAsync(d =>
                 d.DepartmentName == departmentName &&
-                (excludedId == null || d.DepartmentId != excludedId));
+                (excludedId == null ||
+                 d.DepartmentId != excludedId));
         }
     }
 }

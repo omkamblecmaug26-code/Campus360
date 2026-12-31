@@ -1,20 +1,22 @@
-﻿using Campus360.Models;
+﻿
+using Campus360.Models;
 
 namespace Campus360.Repositories.Interfaces
 {
     public interface IDepartmentRepository
     {
-        List<Department> GetDepartment();
+        Task<List<Department>> GetDepartmentAsync();
 
-        Department? GetDepartmentById(int id);
+        Task<Department?> GetDepartmentByIdAsync(int id);
 
-        bool AddDepartment(Department department);
+        Task<bool> AddDepartmentAsync(Department department);
 
-        bool UpdateDepartment(Department department);
+        Task<bool> UpdateDepartmentAsync(Department department);
 
-        bool DepartmentExists(string DepartmentName, int? excludedId = null);
+        Task<bool> DeleteDepartmentAsync(int id);
 
-        bool DeleteDepartment(int id);
-
+        Task<bool> DepartmentExistsAsync(
+            string departmentName,
+            int? excludedId = null);
     }
 }

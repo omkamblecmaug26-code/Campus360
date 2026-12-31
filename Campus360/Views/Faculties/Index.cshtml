@@ -1,59 +1,80 @@
 @model IEnumerable<Campus360.Models.Faculty>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Faculty List";
 }
 
-<h1>Index</h1>
+<h1>Faculty List</h1>
 
 <p>
-    <a asp-action="Create">Create New</a>
+    <a asp-action="Create" class="btn btn-primary">
+        Create New Faculty
+    </a>
 </p>
-<table class="table">
+
+<table class="table table-bordered table-striped">
+
     <thead>
         <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.DepartmentId)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Specialization)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Designation)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.User)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Department)
-            </th>
-            <th></th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone Number</th>
+            <th>Department</th>
+            <th>Specialization</th>
+            <th>Designation</th>
+            <th>Actions</th>
         </tr>
     </thead>
+
     <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(model => item.DepartmentId)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Specialization)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Designation)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.User)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Department)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.UserId">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.UserId">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.UserId">Delete</a>
-            </td>
-        </tr>
-}
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>
+                    @item.User?.FirstName @item.User?.LastName
+                </td>
+
+                <td>
+                    @item.User?.Email
+                </td>
+
+                <td>
+                    @item.User?.PhoneNumber
+                </td>
+
+                <td>
+                    @item.Department?.DepartmentName
+                </td>
+
+                <td>
+                    @item.Specialization
+                </td>
+
+                <td>
+                    @item.Designation
+                </td>
+
+                <td>
+                    <a asp-action="Edit"
+                       asp-route-id="@item.UserId"
+                       class="btn btn-warning btn-sm">
+                        Edit
+                    </a>
+
+                    <a asp-action="Details"
+                       asp-route-id="@item.UserId"
+                       class="btn btn-info btn-sm">
+                        Details
+                    </a>
+
+                    <a asp-action="Delete"
+                       asp-route-id="@item.UserId"
+                       class="btn btn-danger btn-sm">
+                        Delete
+                    </a>
+                </td>
+            </tr>
+        }
     </tbody>
+
 </table>
