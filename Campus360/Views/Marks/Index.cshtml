@@ -1,0 +1,100 @@
+@model Campus360.ViewModels.StudentMarksViewModel
+
+@{
+    ViewData["Title"] = "My Marks";
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">My Marks</h2>
+            <p class="text-muted mb-0">View your subject-wise examination results.</p>
+        </div>
+        <a asp-controller="Dashboard" asp-action="Student" class="btn btn-outline-secondary mt-2 mt-md-0">
+            Back to Dashboard
+        </a>
+    </div>
+
+    @if (Model.Marks.Any())
+    {
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">Marks Obtained</div>
+                        <div class="fs-3 fw-bold">@Model.TotalMarksObtained.ToString("0.##")</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">Maximum Marks</div>
+                        <div class="fs-3 fw-bold">@Model.MaximumMarks.ToString("0.##")</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">Overall Percentage</div>
+                        <div class="fs-3 fw-bold text-primary">@Model.OverallPercentage.ToString("0.##")%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0">Subject-wise Results</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Subject</th>
+                            <th>Subject Code</th>
+                            <th>Exam</th>
+                            <th>Marks</th>
+                            <th>Percentage</th>
+                            <th>Grade</th>
+                            <th>Remark</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var item in Model.Marks)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@item.SubjectName</td>
+                            <td>@item.SubjectCode</td>
+                            <td>@item.ExamType</td>
+                            <td>@item.MarksGot.ToString("0.##") / @item.TotalMarks.ToString("0.##")</td>
+                            <td>@item.Percentage.ToString("0.##")%</td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(item.Grade))
+                                {
+                                    <span class="badge bg-info text-dark">@item.Grade</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                            <td>@(string.IsNullOrWhiteSpace(item.Remark) ? "—" : item.Remark)</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <h5>No marks available yet</h5>
+                <p class="text-muted mb-0">Your examination marks will appear here once they are published.</p>
+            </div>
+        </div>
+    }
+</div>
