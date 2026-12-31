@@ -1,4 +1,8 @@
 using Campus360.Models;
+using Campus360.Data;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 using Campus360.Services;
 using Campus360.Exceptions;
 using Microsoft.AspNetCore.Mvc;
@@ -7,10 +11,50 @@ namespace Campus360.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class MarksController : ControllerBase
+public class MarksController : Controller
 {
     private readonly IMarksService _service;
-    public MarksController(IMarksService service) { _service = service; }
+    private readonly ApplicationDbContext _db;
+
+    public MarksController(IMarksService service, ApplicationDbContext db)
+    {
+        _service = service;
+        _db = db;
+    }
+
+    // Student-facing MVC page. The absolute route keeps the existing API routes unchanged.
+    [Authorize(Roles = "Student")]
+    [HttpGet("~/Marks")]
+    public async Task<IActionResult> Index()
+    {
+        var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!int.TryParse(userIdValue, out var studentId))
+            return Forbid();
+
+        var marks = await (
+            from mark in _db.Marks.AsNoTracking()
+            join subject in _db.Subjects.AsNoTracking()
+                on mark.SubjectId equals subject.SubjectId
+            where mark.StudentId == studentId
+            orderby subject.SubjectName, mark.ExamType
+            select new Campus360.ViewModels.StudentMarkItemViewModel
+            {
+                SubjectName = subject.SubjectName,
+                SubjectCode = subject.SubjectCode,
+                ExamType = mark.ExamType,
+                MarksGot = mark.MarksGot,
+                TotalMarks = mark.TotalMarks,
+                Grade = mark.Grade,
+                Remark = mark.Remark
+            }).ToListAsync();
+
+        var model = new Campus360.ViewModels.StudentMarksViewModel
+        {
+            Marks = marks
+        };
+
+        return View("~/Views/Marks/Index.cshtml", model);
+    }
 
     [HttpGet]
     public async Task<IActionResult> GetAll() => Ok(await _service.GetAllAsync());
