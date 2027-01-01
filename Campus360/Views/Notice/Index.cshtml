@@ -2,9 +2,12 @@
 
 <h1>Notices</h1>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
+@if (User.IsInRole("Admin") || User.IsInRole("Faculty"))
+{
+    <p>
+        <a asp-action="Create">Create New</a>
+    </p>
+}
 
 <table class="table">
     <thead>
@@ -32,14 +35,21 @@
                 </td>
 
                 <td>
-                    <a asp-action="Edit"
-                       asp-route-id="@notice.NoticeId">Edit</a> |
+                    @if (User.IsInRole("Admin") || User.IsInRole("Faculty"))
+                    {
+                        <a asp-action="Edit"
+                           asp-route-id="@notice.NoticeId">Edit</a>
+
+                        <text> | </text>
+
+                        <a asp-action="Delete"
+                           asp-route-id="@notice.NoticeId">Delete</a>
+
+                        <text> | </text>
+                    }
 
                     <a asp-action="Details"
-                       asp-route-id="@notice.NoticeId">Details</a> |
-
-                    <a asp-action="Delete"
-                       asp-route-id="@notice.NoticeId">Delete</a>
+                       asp-route-id="@notice.NoticeId">Details</a>
                 </td>
             </tr>
         }

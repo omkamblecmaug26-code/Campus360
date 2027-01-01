@@ -23,7 +23,12 @@
 
 </dl>
 
-<a asp-action="Edit"
-   asp-route-id="@Model.NoticeId">Edit</a> |
+@if (User.IsInRole("Admin") || User.IsInRole("Faculty"))
+{
+    <a asp-action="Edit"
+       asp-route-id="@Model.NoticeId">Edit</a>
+
+    <text> | </text>
+}
 
 <a asp-action="Index">Back to List</a>
